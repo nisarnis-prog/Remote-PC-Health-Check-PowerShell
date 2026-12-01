@@ -1,0 +1,5 @@
+﻿"Computer","ScanUtc","Metric","Value","Indicator","Next"
+"PC-LAB-025","2026-10-12 10:42:00Z","CPU average","24%","Observed","If elevated, repeat under the reported workload and compare the CPU process sample."
+"PC-LAB-025","2026-10-12 10:42:00Z","RAM in use","92%","Review","If elevated, compare working sets and check memory pressure over time."
+"PC-LAB-025","2026-10-12 10:42:00Z","System events","3 returned (limit 20)","Review","Correlate timestamps with the incident and inspect the full event on an approved console."
+"PC-LAB-025","2026-10-12 10:42:00Z","C: free","4%","Review","If low, review storage usage and follow the approved cleanup process."
