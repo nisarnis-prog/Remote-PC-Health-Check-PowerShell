@@ -16,18 +16,45 @@ An approved firewall policy must allow the administrator computer to reach TCP *
 
 1. Use **Code → Download ZIP**, extract it, and open Windows PowerShell in the extracted folder.
 2. Inspect the script and compare its SHA-256 with an independently trusted value if your organization provides one. Use your organization's approved execution policy and script trust process.
-3. Confirm the assigned target name from the ticket, asset inventory, or the target's `hostname`. Use only a computer you are authorized to assess.
+3. Confirm the assigned target name from the ticket or asset inventory, or look it up on the target as shown below. Use only a computer you are authorized to assess.
+
+### Find the computer name
+
+1. On the **target Windows computer**, press **Windows + R**.
+2. Type `cmd` and press **Enter**.
+3. Type `hostname`.
+4. Press **Enter**.
+5. Copy the displayed computer name.
+6. Use that name in the three PowerShell commands below on the **administrator's computer**.
+
+Run the commands in Windows PowerShell on the **administrator's computer**, from the folder containing `Get-PCHealth.ps1`.
+
+> [!IMPORTANT]
+> **PC-LAB-025 is fictional.** Replace it with the actual target computer name in **all three** commands below. The `Get-FileHash` command checks the local script file and stays exactly as shown.
+
+| Replace the name in | Example command |
+| --- | --- |
+| DNS lookup | `Resolve-DnsName PC-LAB-025` |
+| WinRM check | `Test-WSMan -ComputerName PC-LAB-025 -Authentication Kerberos` |
+| Health check | `.\Get-PCHealth.ps1 -ComputerName PC-LAB-025` |
+
+### Worked example
+
+If the target's `hostname` command displays `OFFICE-PC01`, enter the following on the administrator's computer:
 
 ```powershell
 Get-FileHash -Algorithm SHA256 -LiteralPath .\Get-PCHealth.ps1
-Resolve-DnsName PC-LAB-025
-Test-WSMan -ComputerName PC-LAB-025 -Authentication Kerberos
-.\Get-PCHealth.ps1 -ComputerName PC-LAB-025
+
+Resolve-DnsName OFFICE-PC01
+
+Test-WSMan -ComputerName OFFICE-PC01 -Authentication Kerberos
+
+.\Get-PCHealth.ps1 -ComputerName OFFICE-PC01
 ```
 
 ```powershell
-.\Get-PCHealth.ps1 -ComputerName PC-LAB-025 -OutputDirectory ".\Helpdesk Reports" -Csv
-.\Get-PCHealth.ps1 -ComputerName PC-LAB-025 -UseSSL -SampleSeconds 5
+.\Get-PCHealth.ps1 -ComputerName OFFICE-PC01 -OutputDirectory ".\Helpdesk Reports" -Csv
+.\Get-PCHealth.ps1 -ComputerName OFFICE-PC01 -UseSSL -SampleSeconds 5
 ```
 
 The script returns the HTML path, the optional CSV path, and the count of sections that reported errors. Open the HTML locally in a browser. The default folder is `PC Health Reports` under the current directory. Report filenames include the hostname, UTC time and a short unique suffix.
@@ -76,6 +103,50 @@ The script reads diagnostic information from the target and writes only to the l
 ## Validation
 
 Run `powershell.exe -NoProfile -File .\Tests\Invoke-Validation.ps1` from the repository root using your approved execution policy. See [QA results](Tests/QA.md) for local and simulated checks. A live authorized remote Windows target was unavailable for release validation.
+
+## Safety, User Responsibilities and Liability
+
+### Authorized Use
+
+This project is intended for legitimate IT administration, troubleshooting, educational purposes, and authorized system diagnostics only.
+
+Users must obtain appropriate permission before running the script against any computer, server, network, or organizational environment.
+
+Do not use this tool to access or collect information from systems you do not own or are not authorized to administer.
+
+### User Responsibilities
+
+Users are responsible for:
+
+- Reviewing and understanding the PowerShell script before execution.
+- Testing the script in a controlled environment before production use.
+- Ensuring that required permissions and remote-management configurations are approved by their organization.
+- Following applicable IT security policies, privacy requirements, and local laws.
+- Protecting generated reports that may contain computer names, IP addresses, process information, and system event details.
+- Verifying diagnostic findings before taking any corrective action.
+- Maintaining appropriate backups and recovery procedures where relevant.
+
+### No Warranty
+
+This project is provided "AS IS", without warranties of any kind, express or implied, including warranties of merchantability, fitness for a particular purpose, or non-infringement, to the extent permitted by applicable law.
+
+The script is intended to collect diagnostic information. It does not guarantee accurate identification of every performance issue, security problem, or system fault.
+
+### Limitation of Liability
+
+To the maximum extent permitted by applicable law, the author and contributors shall not be liable for any direct, indirect, incidental, consequential, special, or other damages arising from the use, misuse, inability to use, or reliance on this project.
+
+This includes, without limitation, system disruption, data loss, service interruption, security incidents, or business losses.
+
+Nothing in this section excludes liability that cannot legally be excluded.
+
+### Independent Verification
+
+Users should independently verify the script's suitability, compatibility, security implications, and results before using it in production environments.
+
+The author does not provide a guarantee of technical support, maintenance, or compatibility with every Windows configuration.
+
+This section supplements the repository's MIT License and does not replace or modify it.
 
 ## License
 
