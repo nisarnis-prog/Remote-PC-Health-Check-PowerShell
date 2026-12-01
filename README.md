@@ -12,11 +12,23 @@ Use **Windows PowerShell 5.1** on a supported, domain-joined Windows administrat
 
 An approved firewall policy must allow the administrator computer to reach TCP **5985** for WinRM HTTP or **5986** for WinRM HTTPS. The HTTPS switch requires an existing trusted certificate matching the name. Kerberos authenticates and encrypts WSMan messages by default. See [Microsoft's remote requirements](https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_remote_requirements?view=powershell-5.1) and [remoting security](https://learn.microsoft.com/powershell/scripting/security/remoting/winrm-security).
 
-## Quick start
+## Step-by-Step: Download and Run the Script
 
-1. Use **Code → Download ZIP**, extract it, and open Windows PowerShell in the extracted folder.
-2. Inspect the script and compare its SHA-256 with an independently trusted value if your organization provides one. Use your organization's approved execution policy and script trust process.
-3. Confirm the assigned target name from the ticket or asset inventory, or look it up on the target as shown below. Use only a computer you are authorized to assess.
+### Step 1 — Download the PowerShell Script
+
+1. Open the [GitHub repository](https://github.com/nisarnis-prog/Remote-PC-Health-Check-PowerShell).
+2. Click [Get-PCHealth.ps1](Get-PCHealth.ps1) in the file list.
+3. Click the **Download raw file** icon near the upper-right corner of the file view.
+4. Save the file directly in your Windows **Downloads** folder as `Get-PCHealth.ps1`. Keep the `.ps1` extension and check that the filename ends there.
+
+### Step 2 — Open Windows PowerShell
+
+1. On the computer you use for administration, click **Start**.
+2. Search for **Windows PowerShell**.
+3. Open **Windows PowerShell 5.1**.
+4. Use a Windows account authorized to administer the target computer.
+
+An elevated window on your laptop is usually unnecessary. Your account's permissions on the remote computer determine what it can access.
 
 ### Find the computer name
 
@@ -27,10 +39,12 @@ An approved firewall policy must allow the administrator computer to reach TCP *
 5. Copy the displayed computer name.
 6. Use that name in the three PowerShell commands below on the **administrator's computer**.
 
-Run the commands in Windows PowerShell on the **administrator's computer**, from the folder containing `Get-PCHealth.ps1`.
+### Step 3 — Run the Complete Commands
+
+Run these commands on the **administrator's computer**, one at a time and in order. Resolve any failed check before moving on. Review the script in an editor and follow your organization's approved script-trust procedure before executing it.
 
 > [!IMPORTANT]
-> **PC-LAB-025 is fictional.** Replace it with the actual target computer name in **all three** commands below. The `Get-FileHash` command checks the local script file and stays exactly as shown.
+> **PC-LAB-025 is fictional.** Replace it with your actual target computer name in exactly three commands: the DNS lookup, the WinRM check, and the script run. Keep the `Get-FileHash` command as shown.
 
 | Replace the name in | Example command |
 | --- | --- |
@@ -38,19 +52,57 @@ Run the commands in Windows PowerShell on the **administrator's computer**, from
 | WinRM check | `Test-WSMan -ComputerName PC-LAB-025 -Authentication Kerberos` |
 | Health check | `.\Get-PCHealth.ps1 -ComputerName PC-LAB-025` |
 
-### Worked example
+```powershell
+# Step 1: Navigate to Downloads
+Set-Location "$env:USERPROFILE\Downloads"
 
-If the target's `hostname` command displays `OFFICE-PC01`, enter the following on the administrator's computer:
+# Step 2: Confirm the script exists
+Test-Path ".\Get-PCHealth.ps1"
+
+# Step 3: Display the script SHA-256 hash
+Get-FileHash -Algorithm SHA256 -LiteralPath ".\Get-PCHealth.ps1"
+
+# Step 4: Check target computer DNS
+Resolve-DnsName PC-LAB-025
+
+# Step 5: Check WinRM connectivity
+Test-WSMan -ComputerName PC-LAB-025 -Authentication Kerberos
+
+# Step 6: Run Remote PC Health Check
+.\Get-PCHealth.ps1 -ComputerName PC-LAB-025
+```
+
+- `Test-Path` should return `True`. If it returns `False`, check that the file is directly inside Downloads and named `Get-PCHealth.ps1`.
+- `Get-FileHash` displays the script's SHA-256 hash. To verify authenticity with it, compare the result with a value obtained from an independently trusted source.
+
+### Step 4 — Locate the HTML Report
+
+After a successful run with the default settings, the report is saved in `Downloads\PC Health Reports\`. The script prints the report's full path. Open the HTML file in your browser, or use this optional command to open the folder:
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\Get-PCHealth.ps1
-
-Resolve-DnsName OFFICE-PC01
-
-Test-WSMan -ComputerName OFFICE-PC01 -Authentication Kerberos
-
-.\Get-PCHealth.ps1 -ComputerName OFFICE-PC01
+explorer "$env:USERPROFILE\Downloads\PC Health Reports"
 ```
+
+The script generates no report if it cannot connect to the target computer.
+
+### Step 5 — Troubleshooting
+
+| Problem | Explanation |
+| --- | --- |
+| Test-Path returns False | The script is missing from Downloads or the filename is incorrect. |
+| DNS lookup fails | Check the target computer name and your network or VPN connection. |
+| WinRM connection fails | Check target availability, the WinRM listener, firewall scope, and the approved remote-management configuration. |
+| Access Denied | Verify that your account has the required permissions on the target computer. |
+| PowerShell security warning | Review the script and follow your organization's approved script-trust procedure. Keep the existing execution policy and security protections in place. |
+| No HTML report | Read the PowerShell error and check whether remote collection completed successfully. |
+
+### Alternative — Download the repository ZIP
+
+To download the script, examples, and guide together, select **Code → Download ZIP** on the repository home page and extract the archive. Open Windows PowerShell in the extracted folder containing `Get-PCHealth.ps1`. Skip the Downloads `Set-Location` command and start with `Test-Path` in Step 3. The default report folder will be inside the extracted folder.
+
+## Parameters and advanced examples
+
+These examples use the fictional name `OFFICE-PC01`. Substitute your target hostname when you run them.
 
 ```powershell
 .\Get-PCHealth.ps1 -ComputerName OFFICE-PC01 -OutputDirectory ".\Helpdesk Reports" -Csv
